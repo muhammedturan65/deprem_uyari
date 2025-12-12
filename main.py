@@ -379,6 +379,8 @@ def background_monitoring_loop():
         run_monitoring_cycle()
         time.sleep(2.0) 
 
+@app.route('/')
+def index():
     return render_template('index.html')
 
 def run_monitoring_cycle():
