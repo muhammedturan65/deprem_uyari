@@ -1,0 +1,6 @@
+Flask==3.0.0
+requests==2.31.0
+obspy==1.4.0
+google-generativeai==0.3.2
+matplotlib==3.8.2
+colorama==0.4.6

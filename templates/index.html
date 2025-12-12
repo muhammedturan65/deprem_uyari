@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KOERI Gelişmiş Deprem Monitörü</title>
+
+    <!-- Leaflet CSS (CDN) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Yerel CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Harita Alanı -->
+    <div id="map"></div>
+
+    <!-- Durum Çubuğu -->
+    <div id="statusBar">Sistem başlatılıyor...</div>
+
+    <!-- Şehir Filtresi -->
+    <div id="cityFilterContainer">
+        <select id="citySelect" onchange="filterStationsByCity()">
+            <option value="ALL">Tüm Şehirler</option>
+        </select>
+    </div>
+
+    <!-- Yan Panel (Sidebar) -->
+    <div id="sidebar">
+        <button class="close-btn" onclick="closeSidebar()">×</button>
+
+        <div class="sidebar-header">
+            <h2 id="stationName">İstasyon Seçilmedi</h2>
+            <p id="stationInfo">Haritadan bir istasyon seçin</p>
+        </div>
+
+        <div class="sidebar-content">
+            <!-- İstasyon Detayları -->
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>KOD</label>
+                    <span id="stationCodeDisplay">-</span>
+                </div>
+                <div class="info-item">
+                    <label>AĞ</label>
+                    <span id="networkCode">-</span>
+                </div>
+                <div class="info-item">
+                    <label>ENLEM</label>
+                    <span id="latitude">-</span>
+                </div>
+                <div class="info-item">
+                    <label>BOYLAM</label>
+                    <span id="longitude">-</span>
+                </div>
+                <div class="info-item">
+                    <label>YÜKSEKLİK</label>
+                    <span id="elevation">-</span>
+                </div>
+            </div>
+
+            <!-- Kanal Seçimi -->
+            <div class="section">
+                <h3>Kanal Seçimi</h3>
+                <div id="channelSelector" class="channel-selector"></div>
+            </div>
+
+            <!-- Mesaj ve Hata Alanları -->
+            <div id="errorContainer"></div>
+            <div id="messageContainer"></div>
+
+            <!-- Grafikler -->
+            <div id="waveformContainer" class="chart-box">
+                <h3 id="waveformTitle">Dalga Formu</h3>
+                <canvas id="waveformCanvas"></canvas>
+                <div class="chart-footer">
+                    <span>Son Güncelleme: <span id="lastUpdate">-</span></span>
+                </div>
+            </div>
+
+            <div id="spectrogramContainer" class="chart-box">
+                <h3 id="spectrogramTitle">Spektrogram</h3>
+                <canvas id="spectrogramCanvas"></canvas>
+            </div>
+
+            <!-- Butonlar -->
+            <div class="action-buttons">
+                <button class="btn-primary" onclick="window.openHelicorder()">24 Saatlik Kayıt (Helicorder)</button>
+                <button id="audioBtn" class="btn-secondary" onclick="toggleAudio()" style="margin-top: 10px;">🔇 Sesi Aç
+                    (Sonifikasyon)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Helicorder Modal -->
+    <div id="helicorderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="helicorderTitle">Helicorder</h2>
+                <div class="modal-controls-right">
+                    <button class="btn-refresh" onclick="refreshHelicorder()">🔄 Yenile</button>
+                    <button class="close-btn" onclick="window.closeHelicorder()">×</button>
+                </div>
+            </div>
+            <div class="modal-controls">
+                <label for="helicorderDate">Tarih Seçin:</label>
+                <input type="date" id="helicorderDate" class="glass-input">
+            </div>
+            <div id="helicorderPlot" class="glass-plot"></div>
+        </div>
+    </div>
+
+    <!-- Scriptler -->
+    <!-- Önemli: Yükleme sırasına dikkat -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://www.seis.sc.edu/downloads/seisplotjs/seisplotjs_2.0.1_standalone.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    <!-- Ana Script -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    <script>
+        // Sayfa yüklendiğinde başlat
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof initMap === 'function') {
+                initMap();
+                loadStations();
+            } else {
+                console.error("initMap fonksiyonu bulunamadı! script.js yüklenmemiş olabilir.");
+            }
+        });
+    </script>
+</body>
+
+</html>
